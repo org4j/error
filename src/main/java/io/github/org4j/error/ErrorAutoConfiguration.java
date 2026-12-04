@@ -42,9 +42,9 @@ public class ErrorAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean({AccessDeniedAdvice.class, ResponseEntityExceptionHandler.class})
-    AccessDeniedAdvice accessDeniedAdvice(ProblemDetailsAdvice problems) {
-      return new AccessDeniedAdvice(problems);
+    @ConditionalOnMissingBean({SecurityRefusalAdvice.class, ResponseEntityExceptionHandler.class})
+    SecurityRefusalAdvice securityRefusalAdvice(ProblemDetailsAdvice problems) {
+      return new SecurityRefusalAdvice(problems);
     }
   }
 }

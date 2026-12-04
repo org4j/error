@@ -67,7 +67,7 @@ imports its modules' files with `spring.config.import`.
 |---|---|---|
 | `INTERNAL_ERROR` | 500 | anything unexpected, or an error without a definition; never a stack trace |
 | `VALIDATION_FAILED` | 400 | invalid input, from a controller or a `@Validated` service; `errors` lists `{field, message}` |
-| `UNAUTHORIZED` | 401 | no valid token, with `WWW-Authenticate: Bearer` |
+| `UNAUTHORIZED` | 401 | no valid token, with `WWW-Authenticate: Bearer`; or a Spring Security `AuthenticationException` thrown inside a controller, such as a required caller who is missing |
 | `FORBIDDEN` | 403 | the token's roles don't allow it, from the security chain or method security |
 
 Spring's own errors get a code named after their status (`BAD_REQUEST`, `NOT_FOUND`,
