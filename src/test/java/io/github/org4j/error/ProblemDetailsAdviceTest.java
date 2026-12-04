@@ -30,6 +30,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
@@ -97,6 +98,11 @@ class ProblemDetailsAdviceTest {
     @GetMapping("/denied")
     void denied() {
       throw new AuthorizationDeniedException("denied", new AuthorizationDecision(false));
+    }
+
+    @GetMapping("/no-caller")
+    void noCaller() {
+      throw new AuthenticationCredentialsNotFoundException("no caller");
     }
 
     @GetMapping("/bins/{digits}")
@@ -207,6 +213,13 @@ class ProblemDetailsAdviceTest {
       mvc.perform(get("/denied"))
           .andExpect(status().isForbidden())
           .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
+    void aMissingCallerInsideAControllerIsA401() throws Exception {
+      mvc.perform(get("/no-caller"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -348,7 +361,7 @@ class ProblemDetailsAdviceTest {
   }
 
   private static MockMvc mvc() {
-    return mvc(Masking.defaults());
+    return mvc(Masking.empty());
   }
 
   private static MockMvc mvc(Masking masking) {
@@ -362,7 +375,7 @@ class ProblemDetailsAdviceTest {
     var advice = new ProblemDetailsAdvice(definitions(), masking);
     advice.setMessageSource(messages);
     return MockMvcBuilders.standaloneSetup(new Endpoints())
-        .setControllerAdvice(new AccessDeniedAdvice(advice), advice)
+        .setControllerAdvice(new SecurityRefusalAdvice(advice), advice)
         .setValidator(validator)
         .build();
   }

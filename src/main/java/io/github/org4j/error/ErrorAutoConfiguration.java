@@ -27,7 +27,7 @@ public class ErrorAutoConfiguration {
   @ConditionalOnMissingBean(ResponseEntityExceptionHandler.class)
   ProblemDetailsAdvice problemDetailsAdvice(
       ErrorStarterProperties errors, ObjectProvider<Masking> masking) {
-    return new ProblemDetailsAdvice(errors, masking.getIfAvailable(Masking::defaults));
+    return new ProblemDetailsAdvice(errors, masking.getIfAvailable(Masking::empty));
   }
 
   @Configuration(proxyBeanMethods = false)
@@ -42,9 +42,9 @@ public class ErrorAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean({AccessDeniedAdvice.class, ResponseEntityExceptionHandler.class})
-    AccessDeniedAdvice accessDeniedAdvice(ProblemDetailsAdvice problems) {
-      return new AccessDeniedAdvice(problems);
+    @ConditionalOnMissingBean({SecurityRefusalAdvice.class, ResponseEntityExceptionHandler.class})
+    SecurityRefusalAdvice securityRefusalAdvice(ProblemDetailsAdvice problems) {
+      return new SecurityRefusalAdvice(problems);
     }
   }
 }
