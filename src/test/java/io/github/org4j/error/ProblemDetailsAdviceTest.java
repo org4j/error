@@ -21,7 +21,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
-
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -93,7 +92,7 @@ class ProblemDetailsAdviceTest {
 
     @PostMapping("/service")
     void service() {
-        Set<ConstraintViolation<Signup>> violations =
+      Set<ConstraintViolation<Signup>> violations =
           Validation.buildDefaultValidatorFactory()
               .getValidator()
               .validate(new Signup("a", "nope"));
@@ -283,7 +282,7 @@ class ProblemDetailsAdviceTest {
 
     @Test
     void problemDetailsMasksSensitiveDataInDetailAndSubErrors() throws Exception {
-        Masking masking = new Masking(MaskingRules.of(List.of("pan", "client_secret")));
+      Masking masking = new Masking(MaskingRules.of(List.of("pan", "client_secret")));
       mvc(masking)
           .perform(get("/card"))
           .andExpect(status().isBadRequest())
@@ -370,14 +369,15 @@ class ProblemDetailsAdviceTest {
   }
 
   private static MockMvc mvc(Masking masking) {
-      LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+    LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
-      ResourceBundleMessageSource messages = new org.springframework.context.support.ResourceBundleMessageSource();
+    ResourceBundleMessageSource messages =
+        new org.springframework.context.support.ResourceBundleMessageSource();
     messages.setBasename("messages/error");
     messages.setDefaultEncoding("UTF-8");
     messages.setFallbackToSystemLocale(false);
     messages.setAlwaysUseMessageFormat(true);
-      ProblemDetailsAdvice advice = new ProblemDetailsAdvice(definitions(), masking);
+    ProblemDetailsAdvice advice = new ProblemDetailsAdvice(definitions(), masking);
     advice.setMessageSource(messages);
     return MockMvcBuilders.standaloneSetup(new Endpoints())
         .setControllerAdvice(new SecurityRefusalAdvice(advice), advice)
@@ -386,9 +386,9 @@ class ProblemDetailsAdviceTest {
   }
 
   private static ErrorStarterProperties definitions() {
-      YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+    YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
     yaml.setResources(new ClassPathResource("properties/error-exception.yaml"));
-      Properties properties = yaml.getObject();
+    Properties properties = yaml.getObject();
     properties.put("org4j.error.codes.EMAIL_TAKEN.http-code", "409");
     properties.put("org4j.error.codes.EMAIL_TAKEN.title", "email-taken");
     properties.put("org4j.error.codes.EMAIL_TAKEN.message-en", "{0} is already registered.");

@@ -22,7 +22,7 @@ class ProblemSecurityHandlerTest {
 
   @Test
   void noValidTokenIsA401ProblemWithABearerChallenge() {
-      MockHttpServletResponse response = new MockHttpServletResponse();
+    MockHttpServletResponse response = new MockHttpServletResponse();
     handler.commence(
         new MockHttpServletRequest(), response, new BadCredentialsException("expired"));
 

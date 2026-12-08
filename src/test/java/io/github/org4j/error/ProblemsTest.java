@@ -24,7 +24,7 @@ class ProblemsTest {
   private final RestClient client = builder.build();
 
   private RestClientResponseException answer(HttpStatus status, MediaType type, String body) {
-      DefaultResponseCreator response = withStatus(status).contentType(type);
+    DefaultResponseCreator response = withStatus(status).contentType(type);
     server.expect(requestTo("/pay")).andRespond(body == null ? response : response.body(body));
     return catchThrowableOfType(
         RestClientResponseException.class,
@@ -33,14 +33,14 @@ class ProblemsTest {
 
   @Test
   void aProblemWithSubErrors() {
-      RestClientResponseException e =
+    RestClientResponseException e =
         answer(
             HttpStatus.UNPROCESSABLE_CONTENT,
             MediaType.APPLICATION_PROBLEM_JSON,
             """
             {"type":"about:blank","title":"sv-gate-error","status":422,"code":"SV_GATE_ERROR",\
             "subErrors":[{"code":"-240","message":"Insufficient funds!"}]}""");
-      ProblemDetail problem = Problems.of(e).orElseThrow();
+    ProblemDetail problem = Problems.of(e).orElseThrow();
     assertThat(problem.getStatus()).isEqualTo(422);
     assertThat(Problems.code(problem)).isEqualTo("SV_GATE_ERROR");
     assertThat(Problems.subErrors(problem))
@@ -49,19 +49,19 @@ class ProblemsTest {
 
   @Test
   void aProblemWithoutSubErrors() {
-      RestClientResponseException e =
+    RestClientResponseException e =
         answer(
             HttpStatus.NOT_FOUND,
             MediaType.APPLICATION_PROBLEM_JSON,
             "{\"status\":404,\"code\":\"NOT_FOUND\"}");
-      ProblemDetail problem = Problems.of(e).orElseThrow();
+    ProblemDetail problem = Problems.of(e).orElseThrow();
     assertThat(Problems.code(problem)).isEqualTo("NOT_FOUND");
     assertThat(Problems.subErrors(problem)).isEmpty();
   }
 
   @Test
   void anExceptionMadeByHandIsReadTheSameWay() {
-      HttpClientErrorException e =
+    HttpClientErrorException e =
         HttpClientErrorException.create(
             HttpStatus.BAD_REQUEST,
             "Bad Request",
@@ -69,10 +69,10 @@ class ProblemsTest {
             "{\"status\":400,\"code\":\"SV_GATE_ERROR\",\"subErrors\":[{\"code\":\"-240\"}]}"
                 .getBytes(StandardCharsets.UTF_8),
             StandardCharsets.UTF_8);
-      ProblemDetail problem = Problems.of(e).orElseThrow();
+    ProblemDetail problem = Problems.of(e).orElseThrow();
     assertThat(Problems.code(problem)).isEqualTo("SV_GATE_ERROR");
     assertThat(Problems.subErrors(problem)).extracting("code").containsExactly("-240");
-      HttpClientErrorException html =
+    HttpClientErrorException html =
         HttpClientErrorException.create(
             HttpStatus.BAD_REQUEST,
             "Bad Request",
@@ -84,7 +84,8 @@ class ProblemsTest {
 
   @Test
   void anHtmlPageIsNoProblem() {
-      RestClientResponseException e = answer(HttpStatus.BAD_GATEWAY, MediaType.TEXT_HTML, "<html>502 Bad Gateway</html>");
+    RestClientResponseException e =
+        answer(HttpStatus.BAD_GATEWAY, MediaType.TEXT_HTML, "<html>502 Bad Gateway</html>");
     assertThat(Problems.of(e)).isEmpty();
   }
 
@@ -97,7 +98,8 @@ class ProblemsTest {
 
   @Test
   void aProblemWithoutACodeHasNone() {
-      RestClientResponseException e = answer(HttpStatus.BAD_REQUEST, MediaType.APPLICATION_PROBLEM_JSON, "{\"status\":400}");
+    RestClientResponseException e =
+        answer(HttpStatus.BAD_REQUEST, MediaType.APPLICATION_PROBLEM_JSON, "{\"status\":400}");
     assertThat(Problems.code(Problems.of(e).orElseThrow())).isNull();
   }
 }

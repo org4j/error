@@ -37,7 +37,7 @@ class ProblemsIT {
                         """
                         {"title":"sv-gate-error","status":422,"code":"SV_GATE_ERROR",\
                         "subErrors":[{"code":"-240","message":"Insufficient funds!"}]}""")));
-      ProblemDetail problem = Problems.of(call("/payments")).orElseThrow();
+    ProblemDetail problem = Problems.of(call("/payments")).orElseThrow();
     assertThat(Problems.code(problem)).isEqualTo("SV_GATE_ERROR");
     assertThat(Problems.subErrors(problem)).extracting("code").containsExactly("-240");
   }
@@ -51,7 +51,7 @@ class ProblemsIT {
                     .withStatus(502)
                     .withHeader("Content-Type", "text/html")
                     .withBody("<html><body>502 Bad Gateway</body></html>")));
-      RestClientResponseException e = call("/payments");
+    RestClientResponseException e = call("/payments");
     assertThat(e.getStatusCode().value()).isEqualTo(502);
     assertThat(Problems.of(e)).isEmpty();
   }

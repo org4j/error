@@ -50,7 +50,7 @@ public record ErrorStarterProperties(@DefaultValue Map<String, ErrorDefinition> 
           .matcher(message == null ? messageEn : message)
           .replaceAll(
               placeholder -> {
-                  int index = Integer.parseInt(placeholder.group(1));
+                int index = Integer.parseInt(placeholder.group(1));
                 return Matcher.quoteReplacement(
                     index < params.length ? String.valueOf(params[index]) : placeholder.group());
               });

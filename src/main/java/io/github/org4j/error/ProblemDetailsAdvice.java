@@ -48,8 +48,9 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(GeneralException.class)
   ResponseEntity<ProblemDetail> general(GeneralException ex) {
-      ErrorStarterProperties.ErrorDefinition definition = errors.codes().get(ex.getStatus().getType());
-      ProblemDetail problem = problem(ex.getStatus(), ex.getParams());
+    ErrorStarterProperties.ErrorDefinition definition =
+        errors.codes().get(ex.getStatus().getType());
+    ProblemDetail problem = problem(ex.getStatus(), ex.getParams());
     if (!ex.getSubErrors().isEmpty()) {
       problem.setProperty(
           ErrorConstants.SUB_ERRORS_PROPERTY,
@@ -62,12 +63,12 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
         definition == null ? null : definition.messageEn(),
         definition != null && definition.isLoggable(),
         ex.getCause());
-      ResponseEntity.BodyBuilder response =
+    ResponseEntity.BodyBuilder response =
         ResponseEntity.status(problem.getStatus()).contentType(MediaType.APPLICATION_PROBLEM_JSON);
-      Duration wait = ex.getRetryAfter();
+    Duration wait = ex.getRetryAfter();
     if (wait != null) {
       // Whole seconds, rounded up: a client that waits this long is never early.
-        long seconds = Math.max(1, (wait.toMillis() + 999) / 1000);
+      long seconds = Math.max(1, (wait.toMillis() + 999) / 1000);
       response.header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds));
     }
     return response.body(problem);
@@ -75,8 +76,8 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(ConstraintViolationException.class)
   ResponseEntity<ProblemDetail> constraintViolation(ConstraintViolationException ex) {
-      ProblemDetail problem = problem(ErrorExceptionStatus.VALIDATION_FAILED);
-      List<Map<String, String>> fields =
+    ProblemDetail problem = problem(ErrorExceptionStatus.VALIDATION_FAILED);
+    List<Map<String, String>> fields =
         ex.getConstraintViolations().stream()
             .map(violation -> field(violation.getPropertyPath().toString(), violation.getMessage()))
             .toList();
@@ -98,7 +99,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-      List<Map<String, String>> fields =
+    List<Map<String, String>> fields =
         ex.getBindingResult().getFieldErrors().stream()
             .map(error -> field(error.getField(), error.getDefaultMessage()))
             .toList();
@@ -111,7 +112,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-      List<Map<String, String>> fields =
+    List<Map<String, String>> fields =
         ex.getParameterValidationResults().stream()
             .flatMap(
                 result ->
@@ -139,7 +140,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
     if (body instanceof ProblemDetail problem) {
       if (problem.getProperties() == null
           || !problem.getProperties().containsKey(ErrorConstants.CODE_PROPERTY)) {
-          HttpStatus named = HttpStatus.resolve(status.value());
+        HttpStatus named = HttpStatus.resolve(status.value());
         problem.setProperty(
             ErrorConstants.CODE_PROPERTY,
             named == null ? String.valueOf(status.value()) : named.name());
@@ -153,17 +154,17 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
   }
 
   private ProblemDetail problem(StatusThrowable status, Object... params) {
-      String type = status.getType();
-      ErrorStarterProperties.ErrorDefinition definition = errors.codes().get(type);
-      Object[] filled = params;
+    String type = status.getType();
+    ErrorStarterProperties.ErrorDefinition definition = errors.codes().get(type);
+    Object[] filled = params;
     if (definition == null) {
       log.error(ErrorConstants.LOG_NO_DEFINITION.formatted(type));
       type = ErrorExceptionStatus.INTERNAL_ERROR.getType();
       definition = errors.codes().getOrDefault(type, ErrorConstants.LAST_RESORT);
       filled = new Object[0];
     }
-      String detail = masking.text(definition.message(LocaleContextHolder.getLocale(), filled));
-      ProblemDetail problem =
+    String detail = masking.text(definition.message(LocaleContextHolder.getLocale(), filled));
+    ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(definition.httpCode()), detail);
     problem.setTitle(definition.title());
     problem.setProperty(ErrorConstants.CODE_PROPERTY, type);
@@ -178,7 +179,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-      ProblemDetail invalid = problem(ErrorExceptionStatus.VALIDATION_FAILED);
+    ProblemDetail invalid = problem(ErrorExceptionStatus.VALIDATION_FAILED);
     problem.setTitle(invalid.getTitle());
     problem.setDetail(invalid.getDetail());
     problem.setProperty(
@@ -202,7 +203,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 
   private static void identify(ProblemDetail problem) {
     if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes current) {
-        String path = current.getRequest().getRequestURI();
+      String path = current.getRequest().getRequestURI();
       try {
         problem.setInstance(URI.create(path));
       } catch (IllegalArgumentException notAUri) {
@@ -210,7 +211,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
         problem.setInstance(UriComponentsBuilder.fromPath(path).encode().build().toUri());
       }
     }
-      String traceId = MDC.get(ErrorConstants.TRACE_ID_MDC);
+    String traceId = MDC.get(ErrorConstants.TRACE_ID_MDC);
     if (traceId != null && !traceId.isBlank()) {
       problem.setProperty(ErrorConstants.REQUEST_ID_PROPERTY, traceId);
     }
@@ -218,8 +219,9 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 
   private void log(
       ProblemDetail problem, @Nullable String reason, boolean loggable, @Nullable Throwable ex) {
-      Map<? extends Object, Object> properties = problem.getProperties() == null ? Map.of() : problem.getProperties();
-      String line =
+    Map<? extends Object, Object> properties =
+        problem.getProperties() == null ? Map.of() : problem.getProperties();
+    String line =
         masking.text(
             ErrorConstants.LOG_PROBLEM.formatted(
                 problem.getStatus(),

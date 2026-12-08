@@ -74,7 +74,7 @@ public final class Problems {
   }
 
   private static @Nullable Object property(ProblemDetail problem, String name) {
-      Map<String, Object> properties = problem.getProperties();
+    Map<String, Object> properties = problem.getProperties();
     return properties == null ? null : properties.get(name);
   }
 

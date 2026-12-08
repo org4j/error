@@ -100,7 +100,7 @@ class ProblemDetailsIT {
 
   @Test
   void malformedJsonIsABadRequest() {
-      Map<String, Object> body =
+    Map<String, Object> body =
         problem(
             client()
                 .post()
@@ -115,7 +115,7 @@ class ProblemDetailsIT {
 
   @Test
   void noTokenIsA401WithABearerChallenge() {
-      RestTestClient.ResponseSpec response = client().get().uri("/me/profile").exchange();
+    RestTestClient.ResponseSpec response = client().get().uri("/me/profile").exchange();
     response.expectHeader().valueEquals(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
     assertThat(problem(response, HttpStatus.UNAUTHORIZED, "/me/profile"))
         .containsEntry("code", "UNAUTHORIZED");
@@ -123,8 +123,8 @@ class ProblemDetailsIT {
 
   @Test
   void theWrongRoleIsA403() {
-      String basic = Base64.getEncoder().encodeToString("partner:local-only".getBytes());
-      RestTestClient.RequestHeadersSpec<? extends RestTestClient.RequestHeadersSpec<?>> response =
+    String basic = Base64.getEncoder().encodeToString("partner:local-only".getBytes());
+    RestTestClient.RequestHeadersSpec<? extends RestTestClient.RequestHeadersSpec<?>> response =
         client().get().uri("/admin/report").header(HttpHeaders.AUTHORIZATION, "Basic " + basic);
     assertThat(problem(response.exchange(), HttpStatus.FORBIDDEN, "/admin/report"))
         .containsEntry("code", "FORBIDDEN");
@@ -132,8 +132,8 @@ class ProblemDetailsIT {
 
   @Test
   void methodSecurityRefusingTheRoleIsA403() {
-      String basic = Base64.getEncoder().encodeToString("partner:local-only".getBytes());
-      RestTestClient.RequestHeadersSpec<? extends RestTestClient.RequestHeadersSpec<?>> response =
+    String basic = Base64.getEncoder().encodeToString("partner:local-only".getBytes());
+    RestTestClient.RequestHeadersSpec<? extends RestTestClient.RequestHeadersSpec<?>> response =
         client().get().uri("/method").header(HttpHeaders.AUTHORIZATION, "Basic " + basic);
     assertThat(problem(response.exchange(), HttpStatus.FORBIDDEN, "/method"))
         .containsEntry("code", "FORBIDDEN");
@@ -151,7 +151,7 @@ class ProblemDetailsIT {
 
   @Test
   void aFailureIsA500WithoutItsInternals() {
-      Map<String, Object> body =
+    Map<String, Object> body =
         problem(client().get().uri("/boom").exchange(), HttpStatus.INTERNAL_SERVER_ERROR, "/boom");
     assertThat(body).containsEntry("code", "INTERNAL_ERROR");
     assertThat(body.toString()).doesNotContain("hunter2", "IllegalStateException");
@@ -161,7 +161,7 @@ class ProblemDetailsIT {
       RestTestClient.ResponseSpec response, HttpStatus status, String path) {
     response.expectStatus().isEqualTo(status);
     response.expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
-      Map<String, Object> body = response.expectBody(JSON).returnResult().getResponseBody();
+    Map<String, Object> body = response.expectBody(JSON).returnResult().getResponseBody();
     assertThat(body).containsKey("code").containsEntry("instance", path);
     return body;
   }

@@ -50,12 +50,13 @@ public final class ErrorDefinitions {
 
   /** Checks every {@link StatusThrowable} enum under the package against the files given. */
   public static void assertComplete(String basePackage, String locationPattern) {
-      Map<String, ErrorStarterProperties.ErrorDefinition> definitions = definitions(locationPattern).codes();
-      TreeSet<String> thrown = new TreeSet<>();
+    Map<String, ErrorStarterProperties.ErrorDefinition> definitions =
+        definitions(locationPattern).codes();
+    TreeSet<String> thrown = new TreeSet<>();
     for (StatusThrowable status : statuses(basePackage)) {
-        String type = status.getType();
+      String type = status.getType();
       thrown.add(type);
-        ErrorStarterProperties.ErrorDefinition definition = definitions.get(type);
+      ErrorStarterProperties.ErrorDefinition definition = definitions.get(type);
       assertThat(definition).as(type).isNotNull();
       assertThat(definition.httpCode()).as(type).isBetween(400, 599);
       assertThat(definition.title()).as(type).isNotBlank();
@@ -70,7 +71,7 @@ public final class ErrorDefinitions {
 
   private static ErrorStarterProperties definitions(String locationPattern) {
     try {
-        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+      YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
       yaml.setResources(new PathMatchingResourcePatternResolver().getResources(locationPattern));
       return new Binder(new MapConfigurationPropertySource(yaml.getObject()))
           .bind(ErrorConstants.PROPERTIES_PREFIX, ErrorStarterProperties.class)
@@ -91,9 +92,9 @@ public final class ErrorDefinitions {
           }
         };
     scanner.addIncludeFilter(new AssignableTypeFilter(StatusThrowable.class));
-      ArrayList<StatusThrowable> statuses = new ArrayList<>();
+    ArrayList<StatusThrowable> statuses = new ArrayList<>();
     for (BeanDefinition candidate : scanner.findCandidateComponents(basePackage)) {
-        Class<?> type = ClassUtils.resolveClassName(candidate.getBeanClassName(), null);
+      Class<?> type = ClassUtils.resolveClassName(candidate.getBeanClassName(), null);
       if (type.isEnum()) {
         statuses.addAll(Arrays.asList((StatusThrowable[]) type.getEnumConstants()));
       }
