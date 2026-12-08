@@ -1,4 +1,6 @@
-package io.github.org4j.error;
+package io.github.org4j.error.enums;
+
+import io.github.org4j.error.exception.StatusThrowable;
 
 /** The errors every service shares, defined in the library's own {@code error-exception.yaml}. */
 public enum ErrorExceptionStatus implements StatusThrowable {

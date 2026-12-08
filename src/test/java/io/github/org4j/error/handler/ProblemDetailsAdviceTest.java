@@ -1,4 +1,4 @@
-package io.github.org4j.error;
+package io.github.org4j.error.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -9,8 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.exception.GeneralException;
+import io.github.org4j.error.exception.StatusThrowable;
+import io.github.org4j.error.property.ErrorStarterProperties;
 import io.github.org4j.masking.Masking;
 import io.github.org4j.masking.MaskingRules;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
@@ -18,6 +23,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
+import java.util.Properties;
+import java.util.Set;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -28,6 +35,7 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -88,7 +96,7 @@ class ProblemDetailsAdviceTest {
 
     @PostMapping("/service")
     void service() {
-      var violations =
+      Set<ConstraintViolation<Signup>> violations =
           Validation.buildDefaultValidatorFactory()
               .getValidator()
               .validate(new Signup("a", "nope"));
@@ -278,7 +286,7 @@ class ProblemDetailsAdviceTest {
 
     @Test
     void problemDetailsMasksSensitiveDataInDetailAndSubErrors() throws Exception {
-      var masking = new Masking(MaskingRules.of(List.of("pan", "client_secret")));
+      Masking masking = new Masking(MaskingRules.of(List.of("pan", "client_secret")));
       mvc(masking)
           .perform(get("/card"))
           .andExpect(status().isBadRequest())
@@ -341,7 +349,7 @@ class ProblemDetailsAdviceTest {
           .contains("400 BAD_REQUEST")
           .contains("403 FORBIDDEN");
       assertThat(output.getOut().lines())
-          .filteredOn(line -> line.contains("io.github.org4j.error.ProblemDetailsAdvice"))
+          .filteredOn(line -> line.contains("io.github.org4j.error.handler.ProblemDetailsAdvice"))
           .noneMatch(line -> line.contains("ERROR"));
     }
 
@@ -355,7 +363,7 @@ class ProblemDetailsAdviceTest {
           .contains("IllegalStateException: db password is hunter2")
           .doesNotContain("Unexpected error");
       assertThat(output.getOut().lines())
-          .filteredOn(line -> line.contains("io.github.org4j.error.ProblemDetailsAdvice"))
+          .filteredOn(line -> line.contains("io.github.org4j.error.handler.ProblemDetailsAdvice"))
           .anyMatch(line -> line.contains("ERROR") && line.contains("500 INTERNAL_ERROR"));
     }
   }
@@ -365,14 +373,15 @@ class ProblemDetailsAdviceTest {
   }
 
   private static MockMvc mvc(Masking masking) {
-    var validator = new LocalValidatorFactoryBean();
+    LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
-    var messages = new org.springframework.context.support.ResourceBundleMessageSource();
+    ResourceBundleMessageSource messages =
+        new org.springframework.context.support.ResourceBundleMessageSource();
     messages.setBasename("messages/error");
     messages.setDefaultEncoding("UTF-8");
     messages.setFallbackToSystemLocale(false);
     messages.setAlwaysUseMessageFormat(true);
-    var advice = new ProblemDetailsAdvice(definitions(), masking);
+    ProblemDetailsAdvice advice = new ProblemDetailsAdvice(definitions(), masking);
     advice.setMessageSource(messages);
     return MockMvcBuilders.standaloneSetup(new Endpoints())
         .setControllerAdvice(new SecurityRefusalAdvice(advice), advice)
@@ -381,9 +390,9 @@ class ProblemDetailsAdviceTest {
   }
 
   private static ErrorStarterProperties definitions() {
-    var yaml = new YamlPropertiesFactoryBean();
+    YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
     yaml.setResources(new ClassPathResource("properties/error-exception.yaml"));
-    var properties = yaml.getObject();
+    Properties properties = yaml.getObject();
     properties.put("org4j.error.codes.EMAIL_TAKEN.http-code", "409");
     properties.put("org4j.error.codes.EMAIL_TAKEN.title", "email-taken");
     properties.put("org4j.error.codes.EMAIL_TAKEN.message-en", "{0} is already registered.");

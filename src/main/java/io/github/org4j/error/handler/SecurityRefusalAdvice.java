@@ -1,5 +1,7 @@
-package io.github.org4j.error;
+package io.github.org4j.error.handler;
 
+import io.github.org4j.error.enums.ErrorExceptionStatus;
+import io.github.org4j.error.exception.GeneralException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.ProblemDetail;
@@ -16,11 +18,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
-class SecurityRefusalAdvice {
+public class SecurityRefusalAdvice {
 
   private final ProblemDetailsAdvice problems;
 
-  SecurityRefusalAdvice(ProblemDetailsAdvice problems) {
+  public SecurityRefusalAdvice(ProblemDetailsAdvice problems) {
     this.problems = problems;
   }
 

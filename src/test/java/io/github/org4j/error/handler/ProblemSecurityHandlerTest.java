@@ -1,7 +1,9 @@
-package io.github.org4j.error;
+package io.github.org4j.error.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.org4j.error.enums.ErrorExceptionStatus;
+import io.github.org4j.error.exception.GeneralException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -22,7 +24,7 @@ class ProblemSecurityHandlerTest {
 
   @Test
   void noValidTokenIsA401ProblemWithABearerChallenge() {
-    var response = new MockHttpServletResponse();
+    MockHttpServletResponse response = new MockHttpServletResponse();
     handler.commence(
         new MockHttpServletRequest(), response, new BadCredentialsException("expired"));
 

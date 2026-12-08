@@ -1,5 +1,6 @@
-package io.github.org4j.error;
+package io.github.org4j.error.property;
 
+import io.github.org4j.error.constant.ErrorConstants;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -50,7 +51,7 @@ public record ErrorStarterProperties(@DefaultValue Map<String, ErrorDefinition> 
           .matcher(message == null ? messageEn : message)
           .replaceAll(
               placeholder -> {
-                var index = Integer.parseInt(placeholder.group(1));
+                int index = Integer.parseInt(placeholder.group(1));
                 return Matcher.quoteReplacement(
                     index < params.length ? String.valueOf(params[index]) : placeholder.group());
               });

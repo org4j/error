@@ -1,4 +1,4 @@
-package io.github.org4j.error;
+package io.github.org4j.error.exception;
 
 /**
  * One error a service can throw, usually an enum constant. Its type is the code clients see and the

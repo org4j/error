@@ -1,5 +1,7 @@
-package io.github.org4j.error;
+package io.github.org4j.error.client;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.exception.GeneralException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,7 +76,7 @@ public final class Problems {
   }
 
   private static @Nullable Object property(ProblemDetail problem, String name) {
-    var properties = problem.getProperties();
+    Map<String, Object> properties = problem.getProperties();
     return properties == null ? null : properties.get(name);
   }
 

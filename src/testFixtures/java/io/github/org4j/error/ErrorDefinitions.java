@@ -3,6 +3,9 @@ package io.github.org4j.error;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.exception.StatusThrowable;
+import io.github.org4j.error.property.ErrorStarterProperties;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -14,6 +17,7 @@ import java.util.TreeSet;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
@@ -49,16 +53,17 @@ public final class ErrorDefinitions {
 
   /** Checks every {@link StatusThrowable} enum under the package against the files given. */
   public static void assertComplete(String basePackage, String locationPattern) {
-    var definitions = definitions(locationPattern).codes();
-    var thrown = new TreeSet<String>();
-    for (var status : statuses(basePackage)) {
-      var type = status.getType();
+    Map<String, ErrorStarterProperties.ErrorDefinition> definitions =
+        definitions(locationPattern).codes();
+    TreeSet<String> thrown = new TreeSet<>();
+    for (StatusThrowable status : statuses(basePackage)) {
+      String type = status.getType();
       thrown.add(type);
-      var definition = definitions.get(type);
+      ErrorStarterProperties.ErrorDefinition definition = definitions.get(type);
       assertThat(definition).as(type).isNotNull();
       assertThat(definition.httpCode()).as(type).isBetween(400, 599);
       assertThat(definition.title()).as(type).isNotBlank();
-      for (var message :
+      for (String message :
           new String[] {definition.messageEn(), definition.messageRu(), definition.messageUz()}) {
         assertThat(message).as(type).isNotBlank();
         assertThat(placeholders(message)).as(type).isEqualTo(placeholders(definition.messageEn()));
@@ -69,7 +74,7 @@ public final class ErrorDefinitions {
 
   private static ErrorStarterProperties definitions(String locationPattern) {
     try {
-      var yaml = new YamlPropertiesFactoryBean();
+      YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
       yaml.setResources(new PathMatchingResourcePatternResolver().getResources(locationPattern));
       return new Binder(new MapConfigurationPropertySource(yaml.getObject()))
           .bind(ErrorConstants.PROPERTIES_PREFIX, ErrorStarterProperties.class)
@@ -90,9 +95,9 @@ public final class ErrorDefinitions {
           }
         };
     scanner.addIncludeFilter(new AssignableTypeFilter(StatusThrowable.class));
-    var statuses = new ArrayList<StatusThrowable>();
-    for (var candidate : scanner.findCandidateComponents(basePackage)) {
-      var type = ClassUtils.resolveClassName(candidate.getBeanClassName(), null);
+    ArrayList<StatusThrowable> statuses = new ArrayList<>();
+    for (BeanDefinition candidate : scanner.findCandidateComponents(basePackage)) {
+      Class<?> type = ClassUtils.resolveClassName(candidate.getBeanClassName(), null);
       if (type.isEnum()) {
         statuses.addAll(Arrays.asList((StatusThrowable[]) type.getEnumConstants()));
       }
