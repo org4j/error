@@ -1,5 +1,6 @@
-package io.github.org4j.error;
+package io.github.org4j.error.constant;
 
+import io.github.org4j.error.property.ErrorStarterProperties;
 import java.util.regex.Pattern;
 
 /** Names a problem detail carries on the wire, and where the error definitions are bound. */
@@ -20,24 +21,24 @@ public final class ErrorConstants {
   /** A third party's own codes, each {@code {code, message}}. */
   public static final String SUB_ERRORS_PROPERTY = "subErrors";
 
-  static final String FIELD = "field";
-  static final String MESSAGE = "message";
-  static final String TRACE_ID_MDC = "traceId";
+  public static final String FIELD = "field";
+  public static final String MESSAGE = "message";
+  public static final String TRACE_ID_MDC = "traceId";
 
-  static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d{1,9})}");
+  public static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d{1,9})}");
 
-  static final String LOG_PROBLEM = "✗ %d %s | %s | %s";
-  static final String LOG_INVALID = "invalid fields ";
-  static final String LOG_NO_DEFINITION = "No definition for error %s; answering 500";
+  public static final String LOG_PROBLEM = "✗ %d %s | %s | %s";
+  public static final String LOG_INVALID = "invalid fields ";
+  public static final String LOG_NO_DEFINITION = "No definition for error %s; answering 500";
 
-  static final ErrorStarterProperties.ErrorDefinition LAST_RESORT =
+  public static final ErrorStarterProperties.ErrorDefinition LAST_RESORT =
       new ErrorStarterProperties.ErrorDefinition(
           500, "internal-error", true, "Something went wrong.", null, null);
 
-  static final String BEARER_CHALLENGE = "Bearer";
-  static final String BOOT_WEB_MVC =
+  public static final String BEARER_CHALLENGE = "Bearer";
+  public static final String BOOT_WEB_MVC =
       "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration";
-  static final String EXCEPTION_RESOLVER = "handlerExceptionResolver";
+  public static final String EXCEPTION_RESOLVER = "handlerExceptionResolver";
 
   private ErrorConstants() {}
 }

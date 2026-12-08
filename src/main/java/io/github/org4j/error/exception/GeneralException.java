@@ -1,4 +1,4 @@
-package io.github.org4j.error;
+package io.github.org4j.error.exception;
 
 import java.io.Serial;
 import java.time.Duration;

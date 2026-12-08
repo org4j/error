@@ -1,8 +1,9 @@
-package io.github.org4j.error;
+package io.github.org4j.error.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.org4j.error.enums.ErrorExceptionStatus;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 

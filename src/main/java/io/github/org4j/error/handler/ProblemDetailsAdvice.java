@@ -1,5 +1,10 @@
-package io.github.org4j.error;
+package io.github.org4j.error.handler;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.enums.ErrorExceptionStatus;
+import io.github.org4j.error.exception.GeneralException;
+import io.github.org4j.error.exception.StatusThrowable;
+import io.github.org4j.error.property.ErrorStarterProperties;
 import io.github.org4j.masking.Masking;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
@@ -34,14 +39,14 @@ import org.springframework.web.util.UriComponentsBuilder;
  * their status, and anything else as {@code INTERNAL_ERROR}. Each answer is logged once, masked.
  */
 @RestControllerAdvice
-class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
+public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 
   private static final Log log = LogFactory.getLog(ProblemDetailsAdvice.class);
 
   private final ErrorStarterProperties errors;
   private final Masking masking;
 
-  ProblemDetailsAdvice(ErrorStarterProperties errors, Masking masking) {
+  public ProblemDetailsAdvice(ErrorStarterProperties errors, Masking masking) {
     this.errors = errors;
     this.masking = masking;
   }

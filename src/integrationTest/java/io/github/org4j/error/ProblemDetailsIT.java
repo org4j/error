@@ -2,6 +2,7 @@ package io.github.org4j.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.org4j.error.handler.ProblemSecurityHandler;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import java.util.Base64;

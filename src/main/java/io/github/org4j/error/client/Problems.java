@@ -1,5 +1,7 @@
-package io.github.org4j.error;
+package io.github.org4j.error.client;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.exception.GeneralException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

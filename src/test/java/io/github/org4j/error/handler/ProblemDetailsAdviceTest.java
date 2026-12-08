@@ -1,4 +1,4 @@
-package io.github.org4j.error;
+package io.github.org4j.error.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -9,6 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.org4j.error.constant.ErrorConstants;
+import io.github.org4j.error.exception.GeneralException;
+import io.github.org4j.error.exception.StatusThrowable;
+import io.github.org4j.error.property.ErrorStarterProperties;
 import io.github.org4j.masking.Masking;
 import io.github.org4j.masking.MaskingRules;
 import jakarta.validation.ConstraintViolation;
@@ -345,7 +349,7 @@ class ProblemDetailsAdviceTest {
           .contains("400 BAD_REQUEST")
           .contains("403 FORBIDDEN");
       assertThat(output.getOut().lines())
-          .filteredOn(line -> line.contains("io.github.org4j.error.ProblemDetailsAdvice"))
+          .filteredOn(line -> line.contains("io.github.org4j.error.handler.ProblemDetailsAdvice"))
           .noneMatch(line -> line.contains("ERROR"));
     }
 
@@ -359,7 +363,7 @@ class ProblemDetailsAdviceTest {
           .contains("IllegalStateException: db password is hunter2")
           .doesNotContain("Unexpected error");
       assertThat(output.getOut().lines())
-          .filteredOn(line -> line.contains("io.github.org4j.error.ProblemDetailsAdvice"))
+          .filteredOn(line -> line.contains("io.github.org4j.error.handler.ProblemDetailsAdvice"))
           .anyMatch(line -> line.contains("ERROR") && line.contains("500 INTERNAL_ERROR"));
     }
   }

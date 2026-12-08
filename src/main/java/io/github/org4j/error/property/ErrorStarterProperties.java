@@ -1,5 +1,6 @@
-package io.github.org4j.error;
+package io.github.org4j.error.property;
 
+import io.github.org4j.error.constant.ErrorConstants;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;

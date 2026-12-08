@@ -1,8 +1,8 @@
-package io.github.org4j.error;
+package io.github.org4j.error.property;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.org4j.error.ErrorStarterProperties.ErrorDefinition;
+import io.github.org4j.error.property.ErrorStarterProperties.ErrorDefinition;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
