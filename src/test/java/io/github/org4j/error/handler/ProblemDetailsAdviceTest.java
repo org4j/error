@@ -54,6 +54,8 @@ import org.springframework.web.bind.annotation.RestController;
 @ExtendWith(OutputCaptureExtension.class)
 class ProblemDetailsAdviceTest {
 
+  record Paging(Integer page) {}
+
   record Signup(@Size(min = 2) String name, @Email String email) {}
 
   enum TestStatus implements StatusThrowable {
@@ -115,6 +117,9 @@ class ProblemDetailsAdviceTest {
 
     @GetMapping("/bins/{digits}")
     void bins(@PathVariable int digits, @RequestParam(required = false) Integer page) {}
+
+    @GetMapping("/list")
+    void list(@Valid Paging paging) {}
 
     @GetMapping("/odd{rest}")
     void odd() {
@@ -189,6 +194,19 @@ class ProblemDetailsAdviceTest {
           .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
           .andExpect(
               jsonPath("$.errors[*].field").value(Matchers.containsInAnyOrder("name", "email")));
+    }
+
+    @Test
+    void aValueOfTheWrongTypeNamesNoJavaClass() throws Exception {
+      mvc.perform(get("/list").param("page", "abc"))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+          .andExpect(jsonPath("$.errors[0].field").value("page"))
+          .andExpect(
+              jsonPath("$.errors[0].message").value("'abc' isn't a valid value for 'page'."));
+      mvc.perform(get("/list").param("page", "abc").header("Accept-Language", "ru"))
+          .andExpect(
+              jsonPath("$.errors[0].message").value("«abc» — недопустимое значение для «page»."));
     }
 
     @Test
