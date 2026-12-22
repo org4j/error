@@ -37,7 +37,7 @@ org4j:
         is-loggable: false
         message-en: "{0} is already registered."
         message-ru: "{0} уже зарегистрирован."
-        message-uz: "{0} allaqachon roʻyxatdan oʻtgan."
+        message-uz: "{0} allaqaçon röyxatdan ötgan."
 ```
 
 `throw new GeneralException(PartnerExceptionStatus.PARTNER_EMAIL_TAKEN, email)` answers 409 with
