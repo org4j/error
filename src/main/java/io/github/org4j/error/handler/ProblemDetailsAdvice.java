@@ -15,6 +15,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.MDC;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -106,9 +108,28 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
       WebRequest request) {
     List<Map<String, String>> fields =
         ex.getBindingResult().getFieldErrors().stream()
-            .map(error -> field(error.getField(), error.getDefaultMessage()))
+            .map(
+                error ->
+                    field(
+                        error.getField(),
+                        error.isBindingFailure()
+                            ? wrongType(ex, error, status, request)
+                            : error.getDefaultMessage()))
             .toList();
     return invalid(ex, ex.getBody(), fields, headers, status, request);
+  }
+
+  /** Spring's own text for a value of the wrong type names Java classes. */
+  private @Nullable String wrongType(
+      Exception ex, FieldError error, HttpStatusCode status, WebRequest request) {
+    return createProblemDetail(
+            ex,
+            status,
+            ErrorConstants.WRONG_TYPE,
+            ErrorResponse.getDefaultDetailMessageCode(TypeMismatchException.class, null),
+            new Object[] {error.getField(), String.valueOf(error.getRejectedValue())},
+            request)
+        .getDetail();
   }
 
   @Override

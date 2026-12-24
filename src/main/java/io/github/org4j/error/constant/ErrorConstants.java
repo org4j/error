@@ -21,6 +21,9 @@ public final class ErrorConstants {
   /** A third party's own codes, each {@code {code, message}}. */
   public static final String SUB_ERRORS_PROPERTY = "subErrors";
 
+  /** When no message source is set. */
+  public static final String WRONG_TYPE = "The value has the wrong type.";
+
   public static final String FIELD = "field";
   public static final String MESSAGE = "message";
   public static final String TRACE_ID_MDC = "traceId";
