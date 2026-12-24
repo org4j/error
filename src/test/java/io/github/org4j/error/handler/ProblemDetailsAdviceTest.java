@@ -148,7 +148,7 @@ class ProblemDetailsAdviceTest {
           .andExpect(jsonPath("$.title").value("email-taken"))
           .andExpect(jsonPath("$.detail").value("aziz@example.uz is already registered."));
       mvc.perform(get("/taken").header("Accept-Language", "uz"))
-          .andExpect(jsonPath("$.detail").value("aziz@example.uz allaqachon roʻyxatdan oʻtgan."));
+          .andExpect(jsonPath("$.detail").value("aziz@example.uz allaqaçon röyxatdan ötgan."));
     }
 
     @Test
@@ -250,7 +250,7 @@ class ProblemDetailsAdviceTest {
               jsonPath("$.detail")
                   .value("На нашей стороне что-то пошло не так. Попробуйте ещё раз."));
       mvc.perform(delete("/taken").header("Accept-Language", "uz-UZ"))
-          .andExpect(jsonPath("$.detail").value("Bu yerda «DELETE» usuli qoʻllab-quvvatlanmaydi."));
+          .andExpect(jsonPath("$.detail").value("Bu yerda «DELETE» usuli qöllab-quvvatlanmaydi."));
       mvc.perform(get("/boom").header("Accept-Language", "de"))
           .andExpect(
               jsonPath("$.detail").value("Something went wrong on our side. Please try again."));
@@ -312,7 +312,7 @@ class ProblemDetailsAdviceTest {
       assertThat(output)
           .contains("409 EMAIL_TAKEN | GET /taken | {0} is already registered.")
           .contains("400 VALIDATION_FAILED | POST /service")
-          .doesNotContain("aziz@example.uz", "allaqachon", "nope");
+          .doesNotContain("aziz@example.uz", "allaqaçon", "nope");
     }
 
     @Test
@@ -396,7 +396,7 @@ class ProblemDetailsAdviceTest {
     properties.put("org4j.error.codes.EMAIL_TAKEN.http-code", "409");
     properties.put("org4j.error.codes.EMAIL_TAKEN.title", "email-taken");
     properties.put("org4j.error.codes.EMAIL_TAKEN.message-en", "{0} is already registered.");
-    properties.put("org4j.error.codes.EMAIL_TAKEN.message-uz", "{0} allaqachon roʻyxatdan oʻtgan.");
+    properties.put("org4j.error.codes.EMAIL_TAKEN.message-uz", "{0} allaqaçon röyxatdan ötgan.");
     properties.put("org4j.error.codes.CARD_DECLINED.http-code", "400");
     properties.put("org4j.error.codes.CARD_DECLINED.title", "card-declined");
     properties.put("org4j.error.codes.CARD_DECLINED.is-loggable", "true");
